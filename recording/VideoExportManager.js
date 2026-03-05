@@ -4,7 +4,7 @@ import { drawWatermark } from './WatermarkRenderer.js';
 
 /**
  * Usage (you wire buttons):
- *   const mgr = new VideoExportManager(window.vvavy);
+ *   const mgr = new VideoExportManager(window.soundtosight);
  *   await mgr.start({ presetId: 'vertical1080x1920', maxDurationMs: 30000, watermark: true });
  *   // later...
  *   const file = await mgr.stop(); // returns { blob, url, mimeType, width, height, durationMs }
@@ -14,10 +14,10 @@ import { drawWatermark } from './WatermarkRenderer.js';
  */
 export class VideoExportManager {
   /**
-   * @param {VvavyApp} vvavyApp - access to current visualizer + AudioManager
+   * @param {SoundToSightApp} soundtosightApp - access to current visualizer + AudioManager
    */
-  constructor(vvavyApp) {
-    this.app = vvavyApp;
+  constructor(soundtosightApp) {
+    this.app = soundtosightApp;
     this.recorder = null;
     this._chunks = [];
     this._startedAt = 0;
@@ -212,7 +212,7 @@ export class VideoExportManager {
   }
 
   _getAudioManager() {
-    return this.app?.audioManager || window.vvavy?.audioManager || null;
+    return this.app?.audioManager || window.soundtosight?.audioManager || null;
   }
 
   _collectVisualizerCanvases() {
@@ -331,7 +331,7 @@ export class VideoExportManager {
 
       // Watermark
       if (this.addWatermark) {
-        drawWatermark(ctx, w, h, 'powered by vvavy.io', {
+        drawWatermark(ctx, w, h, 'powered by soundtosight.com', {
           marginRatio: this.preset.safeMargin,
           // Auto chooses TL on tall videos to avoid UI, BR on landscape
           align: 'auto',
@@ -410,7 +410,7 @@ export class VideoExportManager {
   _notifyRecordingState(isRecording) {
     if (typeof window === 'undefined') return;
     try {
-      window.dispatchEvent(new CustomEvent('vvavy:export-recording-state', {
+      window.dispatchEvent(new CustomEvent('soundtosight:export-recording-state', {
         detail: {
           manager: this,
           isRecording: Boolean(isRecording)
@@ -425,7 +425,7 @@ export class VideoExportManager {
     const base =
       (this.activeFileName && this.activeFileName.trim()) ||
       (this._lastStartMeta?.fileName && this._lastStartMeta.fileName.trim()) ||
-      `vvavy-export-${new Date().toISOString().slice(0, 10)}`;
+      `soundtosight-export-${new Date().toISOString().slice(0, 10)}`;
     const safeBase = this._sanitizeFileName(base);
     const extension = this._extensionFromMime(mimeType);
     if (safeBase.toLowerCase().endsWith(extension)) return safeBase;
@@ -433,7 +433,7 @@ export class VideoExportManager {
   }
 
   _sanitizeFileName(name) {
-    return name.replace(/[^a-z0-9_\-()\[\]\s\.]+/gi, '-').replace(/\s+/g, '_').replace(/_+/g, '_').replace(/^_+|_+$/g, '') || 'vvavy-export';
+    return name.replace(/[^a-z0-9_\-()\[\]\s\.]+/gi, '-').replace(/\s+/g, '_').replace(/_+/g, '_').replace(/^_+|_+$/g, '') || 'soundtosight-export';
   }
 
   _extensionFromMime(mime) {

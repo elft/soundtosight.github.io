@@ -1,5 +1,5 @@
 // ./recording/WatermarkRenderer.js
-export function drawWatermark(ctx, w, h, text = 'powered by vvavy.io', opts = {}) {
+export function drawWatermark(ctx, w, h, text = 'powered by soundtosight.com', opts = {}) {
   const {
     opacity = 0.66,
     color = '#FFFFFF',
